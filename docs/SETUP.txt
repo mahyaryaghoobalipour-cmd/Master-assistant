@@ -1,0 +1,25 @@
+LERNOVA PRO - SETUP (do once)
+
+A) VERCEL (project lernova-token) -> Settings -> Environment Variables
+   Keep: FIREBASE_PROJECT_ID, ROOMS_COLLECTION, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL
+   Add:
+   FIREBASE_SERVICE_ACCOUNT_BASE64  = Firebase service-account JSON, base64 (Firebase console -> Project settings -> Service accounts -> Generate key)
+   PLAY_SERVICE_ACCOUNT_BASE64      = Google Play API service-account JSON, base64 (Play Console -> Setup -> API access)
+   PLAY_PACKAGE_NAME                = the app's package name (applicationId)
+   COMMIT_RATIO                     = 0.7   (share of the price reserved for service cost; adjust later)
+   LEGACY_TEACHING_ALLOWED          = true  (old APKs keep working; set false later)
+   base64 on Termux:  base64 -w0 file.json
+
+B) FIRESTORE RULES: add the blocks from token-server/firestore.rules.add.txt INSIDE the existing rules. Do not replace the file.
+   Create document  config/fund  with field  balanceUsd (number) = money you keep on the service card.
+   Without that document Buy stays disabled on purpose.
+
+C) GOOGLE PLAY CONSOLE: 24 subscriptions, ids pro_h{4|10}_p{10|20|30}_q{240|360|480|720}
+   e.g. pro_h4_p10_q360. Each needs two base plans: id "monthly" (renews every month) and "yearly" (every year).
+   Monthly prices: quality 240 / 360 / 480 / 720
+     4 h:  10 ppl 3/5/8/15   20 ppl 5/9/15/27   30 ppl 8/13/21/39
+     10 h: 10 ppl 7/11/18/33 20 ppl 13/21/34/63 30 ppl 19/31/51/93
+   Yearly = 10 x monthly. Test purchases need the app installed from Play (internal testing), not from a loose APK.
+
+D) KNOWN LIMITS: hours are counted by the teacher's app heartbeat (every 60 s); the video-quality cap is
+   enforced inside the app (a modified app could bypass it); no refund webhook yet (daily re-check instead).

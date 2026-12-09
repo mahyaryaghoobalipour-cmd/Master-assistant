@@ -1,0 +1,14 @@
+// ADD these blocks INSIDE your existing:  match /databases/{database}/documents { ... }
+// Do NOT replace your existing rules.
+
+match /entitlements/{id} {
+  allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+  allow write: if false;
+}
+match /termsAcceptances/{uid} {
+  allow read: if request.auth != null && request.auth.uid == uid;
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['version', 'acceptedAt', 'locale']);
+}
+match /ledger/{id} { allow read, write: if false; }
+match /config/{id} { allow read, write: if false; }
